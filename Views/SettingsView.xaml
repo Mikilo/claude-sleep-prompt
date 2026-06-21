@@ -1,0 +1,91 @@
+<UserControl x:Class="SleepPrompt.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SleepPrompt.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,16">
+        <StackPanel MaxWidth="640" HorizontalAlignment="Stretch">
+            <TextBlock Text="Settings" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+            <TextBlock Text="Manual claude.ai sessionKey" FontWeight="SemiBold" Margin="0,0,0,2"/>
+            <TextBlock Text="Set this only if automatic extraction from Firefox / Chrome / Edge fails."
+                       Style="{StaticResource DimText}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+            <TextBox x:Name="session_key_box" Text="{Binding ManualSessionKey, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,6"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <Button x:Name="test_key_button" Content="Test extraction" Command="{Binding TestSessionKeyCommand}"
+                        Padding="12,4" FontSize="12"/>
+                <TextBlock Text="{Binding SessionKeyStatus}" Style="{StaticResource DimText}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="380"/>
+            </StackPanel>
+
+            <TextBlock Text="Organization id" FontWeight="SemiBold" Margin="0,0,0,2"/>
+            <TextBlock Text="Leave blank to extract automatically from the lastActiveOrg cookie."
+                       Style="{StaticResource DimText}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+            <TextBox Text="{Binding OrgId, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,6"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <Button x:Name="test_org_button" Content="Test extraction" Command="{Binding TestOrgIdCommand}"
+                        Padding="12,4" FontSize="12"/>
+                <TextBlock Text="{Binding OrgIdStatus}" Style="{StaticResource DimText}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="380"/>
+            </StackPanel>
+
+            <TextBlock Text="Claude CLI path" FontWeight="SemiBold" Margin="0,0,0,2"/>
+            <TextBox Text="{Binding ClaudePath, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+
+            <TextBlock Text="Firefox profiles directory (optional)" FontWeight="SemiBold" Margin="0,0,0,2"/>
+            <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" Content="Open" Command="{Binding OpenFirefoxDirCommand}"
+                        Padding="10,5" Margin="6,0,0,0" FontSize="12"/>
+                <TextBox Text="{Binding FirefoxProfilesPath, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="{Binding DefaultFirefoxPath}"/>
+            </DockPanel>
+
+            <TextBlock Text="Chrome User Data directory (optional)" FontWeight="SemiBold" Margin="0,0,0,2"/>
+            <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" Content="Open" Command="{Binding OpenChromeDirCommand}"
+                        Padding="10,5" Margin="6,0,0,0" FontSize="12"/>
+                <TextBox Text="{Binding ChromeUserDataPath, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="{Binding DefaultChromePath}"/>
+            </DockPanel>
+
+            <TextBlock Text="Edge User Data directory (optional)" FontWeight="SemiBold" Margin="0,0,0,2"/>
+            <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" Content="Open" Command="{Binding OpenEdgeDirCommand}"
+                        Padding="10,5" Margin="6,0,0,0" FontSize="12"/>
+                <TextBox Text="{Binding EdgeUserDataPath, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="{Binding DefaultEdgePath}"/>
+            </DockPanel>
+
+            <TextBlock Text="Sessions directory (optional)" FontWeight="SemiBold" Margin="0,0,0,2"/>
+            <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" Content="Open" Command="{Binding OpenSessionsDirCommand}"
+                        Padding="10,5" Margin="6,0,0,0" FontSize="12"/>
+                <TextBox Text="{Binding SessionsDir, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="{Binding DefaultSessionsPath}"/>
+            </DockPanel>
+
+            <TextBlock Text="Transcripts directory (optional)" FontWeight="SemiBold" Margin="0,0,0,2"/>
+            <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" Content="Open" Command="{Binding OpenTranscriptsDirCommand}"
+                        Padding="10,5" Margin="6,0,0,0" FontSize="12"/>
+                <TextBox Text="{Binding TranscriptsDir, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="{Binding DefaultTranscriptsPath}"/>
+            </DockPanel>
+
+            <TextBlock Text="Scheduler interval (seconds)" FontWeight="SemiBold" Margin="0,0,0,2"/>
+            <TextBox Text="{Binding SchedulerIntervalSeconds, UpdateSourceTrigger=PropertyChanged}" Width="80"
+                     HorizontalAlignment="Left" Margin="0,0,0,16"/>
+
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="save_settings_button" Content="Save settings" Style="{StaticResource AccentButton}"
+                        Command="{Binding SaveCommand}" Padding="22,7"/>
+                <TextBlock Text="{Binding StatusLine}" Style="{StaticResource DimText}" TextWrapping="Wrap"
+                           Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="380"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

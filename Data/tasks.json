@@ -1,0 +1,28 @@
+{
+  "tasks": [
+    {
+      "id": "task-001",
+      "name": "Example nightly summary",
+      "enabled": false,
+      "sleepAfterRun": false,
+      "trigger": {
+        "type": "atTime",
+        "time": "23:30",
+        "quotaBelowPercent": 100,
+        "repeatCount": 1
+      },
+      "content": {
+        "prompt": "Analyze this text and summarize the key points",
+        "sessionId": null,
+        "model": "claude-sonnet-4-6",
+        "effort": "medium"
+      },
+      "state": {
+        "runCount": 0,
+        "lastRunAt": null,
+        "lastStatus": "idle",
+        "lastOutput": null
+      }
+    }
+  ]
+}

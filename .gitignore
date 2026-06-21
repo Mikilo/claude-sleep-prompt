@@ -39,6 +39,16 @@ ScaffoldingReadMe.txt
 # dotenv environment variables file
 .env
 
+# Visual Studio / Rider IDE folders (contain absolute machine paths)
+.vs/
+.idea/
+
+# Runtime app data (may hold session cookies / personal task content)
+Data/settings.json
+Data/runs.log
+Data/quota-probe.json
+Data/ui-*.png
+
 # Others
 ~$*
 *~

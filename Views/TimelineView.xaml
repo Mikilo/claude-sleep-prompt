@@ -1,0 +1,158 @@
+<UserControl x:Class="SleepPrompt.Views.TimelineView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SleepPrompt.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:TimelineViewModel}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,16">
+        <StackPanel MaxWidth="640" HorizontalAlignment="Stretch">
+            <TextBlock Text="Timeline" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+            <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="14" HorizontalAlignment="Stretch">
+                <Grid Width="560" Height="{Binding AxisHeight}">
+
+                    <!-- vertical axis line at x=64 -->
+                    <Rectangle Width="2" Fill="{StaticResource BorderBrush}" HorizontalAlignment="Left" Margin="63,0,0,0"/>
+
+                    <!-- hour ticks -->
+                    <ItemsControl ItemsSource="{Binding Ticks}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                                <Setter Property="Canvas.Left" Value="0"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Width="560" Margin="0,-8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="56"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Label}" Style="{StaticResource DimText}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <Rectangle Grid.Column="1" Height="1" VerticalAlignment="Center" Margin="8,0,0,0">
+                                        <Rectangle.Style>
+                                            <Style TargetType="Rectangle">
+                                                <Setter Property="Fill" Value="{StaticResource BorderBrush}"/>
+                                                <Setter Property="Opacity" Value="0.5"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsDayChange}" Value="True">
+                                                        <Setter Property="Fill" Value="{StaticResource TextDimBrush}"/>
+                                                        <Setter Property="Opacity" Value="1.0"/>
+                                                        <Setter Property="Height" Value="2"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Rectangle.Style>
+                                    </Rectangle>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- now line: label sits just above the line on the left, in the inter-hour gap,
+                         so it never covers an hour tick label (those are centred on integer hours) -->
+                    <Canvas>
+                        <Rectangle Canvas.Top="{Binding NowY}" Canvas.Left="64" Width="490" Height="2"
+                                   Margin="0,-1,0,0" Fill="{StaticResource AccentBrush}"/>
+                        <TextBlock Canvas.Top="{Binding NowY}" Canvas.Left="66" Margin="0,-18,0,0"
+                                   Text="now" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
+                    </Canvas>
+
+                    <!-- event markers -->
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                                <Setter Property="Canvas.Left" Value="58"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <!-- Clicking a task marker opens that task; reset markers have no Task → no-op -->
+                                <StackPanel Orientation="Horizontal" Margin="0,-7,0,0" Background="Transparent">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Cursor" Value="Arrow"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Kind}" Value="Task">
+                                                    <Setter Property="Cursor" Value="Hand"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Kind}" Value="DueNow">
+                                                    <Setter Property="Cursor" Value="Hand"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <StackPanel.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick"
+                                                      Command="{Binding DataContext.OpenItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                      CommandParameter="{Binding}"/>
+                                    </StackPanel.InputBindings>
+                                    <Ellipse Width="13" Height="13" VerticalAlignment="Center">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{StaticResource AccentBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Kind}" Value="DueNow">
+                                                        <Setter Property="Fill" Value="{StaticResource SuccessBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Kind}" Value="FiveHourReset">
+                                                        <Setter Property="Fill" Value="{StaticResource WarnBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Kind}" Value="WeeklyReset">
+                                                        <Setter Property="Fill" Value="{StaticResource ErrorBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
+                                                   MaxWidth="380" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource DimText}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+
+            <StackPanel Visibility="{Binding HasQuotaWaiters, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Waiting on quota" FontWeight="SemiBold" Margin="0,18,0,6"/>
+                <ItemsControl ItemsSource="{Binding QuotaWaiters}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource CardBrush}" CornerRadius="6" Padding="10,6" Margin="0,0,0,4"
+                                    HorizontalAlignment="Left">
+                                <DockPanel>
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource WarnBrush}" Margin="0,0,8,0"
+                                             VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding}"/>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
